@@ -1,4 +1,3 @@
-// lib/screens/meal_detail_screen.dart
 import 'package:flutter/material.dart';
 import '../services/api.dart';
 import '../models/detail.dart';
@@ -33,7 +32,8 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
       });
     } catch (e) {
       setState(() => _loading = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Error: $e')));
     }
   }
 
@@ -42,35 +42,68 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
     if (_meal?.youtube.isNotEmpty == true && await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No YouTube link')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('No YouTube link')));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (_loading) {
+      return const Scaffold(
+          body: Center(child: CircularProgressIndicator()));
+    }
+
     final meal = _meal!;
+
     return Scaffold(
       appBar: AppBar(title: Text(meal.name)),
       body: SingleChildScrollView(
         child: Column(
           children: [
-            Image.network(meal.thumb, fit: BoxFit.cover),
+            Image.network(
+              meal.thumb,
+              height: 250,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) return child;
+                return const SizedBox(
+                  height: 250,
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              },
+              errorBuilder: (_, __, ___) => const SizedBox(
+                height: 250,
+                child: Center(child: Icon(Icons.error)),
+              ),
+            ),
+
             Padding(
               padding: const EdgeInsets.all(16),
               child: Text(meal.instructions),
             ),
+
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text('Ingredients', style: Theme.of(context).textTheme.titleMedium),
+                child: Text(
+                  'Ingredients',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ),
             ),
+
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: IngredientList(items: meal.ingredients),
+              child: IngredientList(
+                items: meal.ingredients
+                    .map((item) => "${item['ingredient']} - ${item['measure']}")
+                    .toList(),
+              ),
             ),
+
             if (meal.youtube.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.all(16),

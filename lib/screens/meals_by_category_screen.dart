@@ -1,4 +1,3 @@
-// lib/screens/meals_by_category_screen.dart
 import 'package:flutter/material.dart';
 import '../services/api.dart';
 import '../models/summary.dart';

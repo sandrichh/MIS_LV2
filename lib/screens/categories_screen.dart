@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/api.dart';
 import '../models/category.dart';
+import '../services/notification_service.dart';
 import '../widgets/category_card.dart';
 import 'meals_by_category_screen.dart';
 import 'meal_detail_screen.dart';
@@ -44,7 +45,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   void _onSearch(String q) {
     setState(() {
       _query = q.trim().toLowerCase();
-      _filtered = _all.where((c) => c.name.toLowerCase().contains(_query)).toList();
+      _filtered =
+          _all.where((c) => c.name.toLowerCase().contains(_query)).toList();
     });
   }
 
@@ -54,10 +56,14 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       if (!mounted) return;
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => MealDetailScreen(mealId: meal.id)),
+        MaterialPageRoute(
+          builder: (_) => MealDetailScreen(mealId: meal.id),
+        ),
       );
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
     }
   }
 
@@ -68,9 +74,21 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         title: const Text('Categories'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.shuffle),
-            onPressed: _openRandom,
-            tooltip: 'Random recipe',
+            icon: const Icon(Icons.favorite),
+            onPressed: () {
+              Navigator.pushNamed(context, '/favorites');
+            },
+          ),
+
+          // testiranje notifikacii
+          IconButton(
+            icon: const Icon(Icons.notifications_active),
+            onPressed: () async {
+              await NotificationService.testNow();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Test notification sent!')),
+              );
+            },
           ),
         ],
       ),
@@ -100,7 +118,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => MealsByCategoryScreen(category: c.name),
+                        builder: (_) =>
+                            MealsByCategoryScreen(category: c.name),
                       ),
                     );
                   },
